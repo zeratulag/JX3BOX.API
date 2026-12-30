@@ -1,0 +1,120 @@
+{
+  "code": 0,
+  "msg": "Success",
+  "data": {
+    "id": 1779563,
+    "title": "箭心犹在_临时",
+    "client": "std",
+    "global_level": 50,
+    "mount": 10224,
+    "status": 0,
+    "updated_at": "2026-12-30T13:45:59.000Z",
+    "content": {
+      "HAT": {"id":"","equip":111928,"skill":"","stone":"","enchant":"","enhance":16252,"strength":6,"embedding":[7,7]},
+      "BELT": {"id":"","equip":111700,"skill":"","stone":"","enchant":16675,"enhance":"","strength":6,"embedding":[7,7]},
+      "SHOES": {"id":"","equip":111706,"skill":"","stone":"","enchant":"","enhance":"","strength":6,"embedding":[7,7]},
+      "WRIST": {"id":"","equip":111910,"skill":"","stone":"","enchant":"","enhance":"","strength":6,"embedding":[7,7]},
+      "JACKET": {"id":"","equip":111724,"skill":"","stone":"","enchant":16678,"enhance":"","strength":6,"embedding":[7,7]},
+      "RING_1": {"id":"","equip":51642,"skill":"","stone":"","enchant":"","enhance":"","strength":6,"embedding":[]},
+      "RING_2": {"id":"","equip":49726,"skill":"","stone":"","enchant":"","enhance":"","strength":6,"embedding":[]},
+      "BOTTOMS": {"id":"","equip":111712,"skill":"","stone":"","enchant":"","enhance":"","strength":6,"embedding":[7,7]},
+      "PENDANT": {"id":"","equip":51626,"skill":"","stone":"","enchant":"","enhance":"","strength":6,"embedding":[7]},
+      "NECKLACE": {"id":"","equip":51620,"skill":"","stone":"","enchant":"","enhance":"","strength":6,"embedding":[7]},
+      "PRIMARY_WEAPON": {"id":"","equip":46492,"skill":"","stone":843,"enchant":"","enhance":"","strength":6,"embedding":[7,7,7]},
+      "TERTIARY_WEAPON": {
+        "id": "",
+        "equip": "",
+        "skill": "",
+        "stone": "",
+        "enchant": "",
+        "enhance": "",
+        "strength": 0,
+        "embedding": [],
+        "GrowthLevel": 0,
+        "magic_change": {}
+      },
+      "SECONDARY_WEAPON": {"id":"","equip":46286,"skill":"","stone":"","enchant":"","enhance":"","strength":6,"embedding":[7]}
+    },
+    "talent_id": 589116,
+    "talent_code": {"sq":"4,3,2,1,2,3,2,9,11","xf":"惊羽诀","client":"std","version":"v20261030"},
+    "talent_pzcode": [
+      {"id":18672,"icon":9552,"name":"百里追魂"},
+      {"id":42927,"icon":13426,"name":"寒江夜雨"},
+      {"id":46019,"icon":28352,"name":"箭穿七札"},
+      {"id":45914,"icon":28351,"name":"贯革梨花"},
+      {"id":37325,"icon":21976,"name":"牢甲利兵"},
+      {"id":45917,"icon":28354,"name":"影灭余声"},
+      {"id":6473,"icon":4557,"name":"千里无痕"},
+      {"id":6461,"icon":7438,"name":"秋风散影"},
+      {"id":6439,"icon":3224,"name":"夺魄之威"}
+    ],
+    "overview": {"score":17628},
+    "data": {
+      "Vitality": 4724,
+      "Agility": 18,
+      "Spirit": 18,
+      "Spunk": 17,
+      "Strength": 2353,
+      "PhysicsAttackPowerBase": 6727,
+      "PhysicsAttackPower": 8068,
+      "PhysicsCriticalStrikeRate": 0.18986084174032977,
+      "PhysicsCriticalStrike": 1711,
+      "PhysicsCriticalDamagePowerPercent": 1.809350567825144,
+      "PhysicsCriticalDamagePower": 208,
+      "PhysicsOvercomePercent": 0.2534165464624303,
+      "StrainPercent": 0.5831818252782142,
+      "HastePercent": 0.0029296875,
+      "SurplusValue": 0,
+      "MaxHealth": 51196,
+      "PhysicsShieldPercent": 0.04041613518708673,
+      "LunarShieldPercent": 0.03733777228058043,
+      "ToughnessDefCriticalPercent": 0,
+      "DecriticalDamagePercent": 0.099609375,
+      "MeleeWeaponAttackSpeed": 16,
+      "MeleeWeaponDamage": 85,
+      "MeleeWeaponDamageRand": 57,
+      "PVXAllRound": 0,
+      "PhysicsOvercome": 2630,
+      "Strain": 4109,
+      "Haste": 39
+    },
+    "snapshot": {
+      "HAT": {
+        "equip": {"ID":111928,"Name":"寻踪觅宝·峙野帽","Level":965,"_IconID":7986}
+      },
+      "BELT": {
+        "equip": {"ID":111700,"Name":"裂壁腰带","Level":965,"_IconID":11600}
+      },
+      "SHOES": {
+        "equip": {"ID":111706,"Name":"裂壁靴","Level":965,"_IconID":11603}
+      },
+      "WRIST": {
+        "equip": {"ID":111910,"Name":"寻踪觅宝·峙野袖","Level":965,"_IconID":7987}
+      },
+      "JACKET": {
+        "equip": {"ID":111724,"Name":"裂壁衣","Level":965,"_IconID":11601}
+      },
+      "RING_1": {
+        "equip": {"ID":51642,"Name":"倒悬渊·太浮","Level":965,"_IconID":27012}
+      },
+      "RING_2": {
+        "equip": {"ID":49726,"Name":"裂壁戒","Level":965,"_IconID":1233}
+      },
+      "BOTTOMS": {
+        "equip": {"ID":111712,"Name":"裂壁裤","Level":965,"_IconID":11602}
+      },
+      "PENDANT": {
+        "equip": {"ID":51626,"Name":"灵空·撼地坠","Level":965,"_IconID":4246}
+      },
+      "NECKLACE": {
+        "equip": {"ID":51620,"Name":"灵空·撼地链","Level":965,"_IconID":2833}
+      },
+      "PRIMARY_WEAPON": {
+        "equip": {"ID":46492,"Name":"寻踪觅宝·隐声弩","Level":965,"_IconID":6839}
+      },
+      "SECONDARY_WEAPON": {
+        "equip": {"ID":46286,"Name":"崩石囊","Level":965,"_IconID":801}
+      }
+    }
+  }
+}
