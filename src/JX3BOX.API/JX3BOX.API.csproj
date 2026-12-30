@@ -6,8 +6,11 @@
     <AssemblyName>JX3BOX.API</AssemblyName>
     <RootNamespace>JX3BOX.API</RootNamespace>
     <PackageId>JX3BOX.API</PackageId>
-    <Version>0.1.0-preview.1</Version>
+    <Version>0.1.0-preview.2</Version>
     <Authors>JX3BOX.API</Authors>
+    <PackageLicenseExpression>BSD-3-Clause</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/zeratulag/JX3BOX.API</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
     <Description>面向剑网3魔盒（JX3BOX）公开接口的非官方 C# SDK。只读封装图标、配装方案、游戏资源、装备与附魔查询。</Description>
     <PackageTags>jx3;jx3box;unofficial</PackageTags>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>

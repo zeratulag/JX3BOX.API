@@ -2,7 +2,7 @@
 
 JX3BOX.API 是面向剑网 3 魔盒（JX3BOX）公开接口的非官方 C# SDK。项目目标是**开发并验证一套强类型、异步的 .NET 客户端，以开源 NuGet 包的形式发布**。首版计划支持按图标 ID 下载 PNG、按方案 ID 读取公开配装，后续扩展到资源查询和检索。
 
-> **当前进度**　已完成 P0–P3：已创建解决方案、类库（`netstandard2.0`，`Newtonsoft.Json 13.0.4`）、13 个公开方法与 `net48` 离线/在线测试，并生成本地预发布包 `0.1.0-preview.1` 且通过独立项目安装验证（见 `docs/DELIVERY.md`）。公开发布（开源许可、正式包、远程仓库）尚未进行。下列异步接口已实现，快速验证和附录中的 PowerShell 示例仍可运行。实测基线为 2026-12-30，正式服旗舰端 `std`。
+> **当前进度**　已完成 P0–P3：已创建解决方案、类库（`netstandard2.0`，`Newtonsoft.Json 13.0.4`）、13 个公开方法与 `net48` 离线/在线测试，并生成本地预发布包 `0.1.0-preview.2` 且通过独立项目安装验证（见 `docs/DELIVERY.md`）。源码已推送至 https://github.com/zeratulag/JX3BOX.API ，采用 BSD 3-Clause 许可证（`LICENSE`）。正式 NuGet 发布尚未进行。下列异步接口已实现，快速验证和附录中的 PowerShell 示例仍可运行。实测基线为 2026-12-30，正式服旗舰端 `std`。
 
 [快速验证](#quickstart) · [C# 接口](#design) · [图标](#icon) · [配装](#pz) · [游戏资源](#resource) · [装备和附魔](#equip) · [实测结果](#evidence) · [构建与打包](#delivery) · [离线样本](#fixtures)
 
@@ -437,19 +437,19 @@ dotnet restore .\JX3BOX.API.sln
 if ($LASTEXITCODE -ne 0) { throw "还原失败" }
 dotnet test .\JX3BOX.API.sln -c Release --no-restore
 if ($LASTEXITCODE -ne 0) { throw "测试失败" }
-dotnet pack .\src\JX3BOX.API\JX3BOX.API.csproj -c Release -o .\artifacts\packages -p:PackageVersion=0.1.0-preview.1
+dotnet pack .\src\JX3BOX.API\JX3BOX.API.csproj -c Release -o .\artifacts\packages -p:PackageVersion=0.1.0-preview.2
 if ($LASTEXITCODE -ne 0) { throw "打包失败" }
 ```
 
-`0.1.0-preview.1` 是示例版本。将 `artifacts/packages` 作为临时本地包源，在独立项目中用精确版本安装，每次重新打包使用新版本。安装后应编译并运行首版调用示例，确认实际加载了包中的 DLL。
+`0.1.0-preview.2` 是示例版本。将 `artifacts/packages` 作为临时本地包源，在独立项目中用精确版本安装，每次重新打包使用新版本。安装后应编译并运行首版调用示例，确认实际加载了包中的 DLL。
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="JX3BOX.API" Version="[0.1.0-preview.1]" />
+  <PackageReference Include="JX3BOX.API" Version="[0.1.0-preview.2]" />
 </ItemGroup>
 ```
 
-公开发布前核对包名、开源许可、第三方数据使用条件和包内容。采用语义化版本，记录破坏性变更。包中不包含凭据、个人资料、原始响应文件或游戏素材。尚未选定开源许可证。
+公开发布前核对包名可用性、第三方数据使用条件和包内容。采用语义化版本，记录破坏性变更。包中不包含凭据、个人资料、原始响应文件或游戏素材。项目采用 BSD 3-Clause 开源许可证（SPDX：`BSD-3-Clause`，见仓库根目录 `LICENSE`），包元数据已填写该许可证表达式。
 
 <a id="fixtures"></a>
 

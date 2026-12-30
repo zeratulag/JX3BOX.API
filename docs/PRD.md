@@ -229,7 +229,7 @@ try {
 
 ### 6.1 本地预发布包
 
-1. 使用 [README 打包命令](../README.md#delivery) 生成 `artifacts/packages/JX3BOX.API.0.1.0-preview.1.nupkg`。示例版本若已用过，改为新的预发布版本并同步下面的引用。
+1. 使用 [README 打包命令](../README.md#delivery) 生成 `artifacts/packages/JX3BOX.API.0.1.0-preview.2.nupkg`。示例版本若已用过，改为新的预发布版本并同步下面的引用。
 2. 检查包内 `lib/netstandard2.0/JX3BOX.API.dll`、目标框架及 `Newtonsoft.Json` 依赖。核对包名、版本、非官方声明、说明文档和仓库元数据。排除测试项目、Fixtures、私有配置、密钥、游戏素材和未经处理的响应。包说明可使用 README 的精简版。
 3. 在源码目录外新建临时目录，将其绝对路径赋给 PowerShell 变量 `$smoke`。在目录中创建 SDK 风格控制台项目 `Smoke.csproj`，使用以下内容。禁止项目引用、手工复制 DLL 或引用源码。把 [README 1.1](../README.md#design) 中的 `Example` 保存为 `Example.cs`，验证公开调用能在 C# 7.3 下编译。
 
@@ -242,7 +242,7 @@ try {
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System.Net.Http" />
-    <PackageReference Include="JX3BOX.API" Version="[0.1.0-preview.1]" />
+    <PackageReference Include="JX3BOX.API" Version="[0.1.0-preview.2]" />
   </ItemGroup>
 </Project>
 ```
@@ -337,7 +337,7 @@ try {
 
 ### 6.2 公开发布前后
 
-- 确认开源许可、包名可用性、发布账号权限和第三方数据使用范围。许可尚未选定，不在元数据中虚构许可证、仓库地址或已发布版本。
+- 确认包名可用性、发布账号权限和第三方数据使用范围。项目采用 BSD 3-Clause 许可证（根目录 `LICENSE`），包元数据使用 `PackageLicenseExpression=BSD-3-Clause` 并记录仓库地址 https://github.com/zeratulag/JX3BOX.API ；不在元数据中虚构未发布的版本。
 - 使用语义化版本。公开仓库包含源码、离线测试、许可证、使用说明及变更记录。更新 README 的进度、实际签名、安装命令和可用版本。可配置持续集成、Source Link 和符号包。
 - 将已通过验证的同一产物用于发布。正式推送需要明确的发布授权，开发和本地验证流程不得自动推送。发布后仅用公开源和新缓存复装指定版本，再复跑独立调用。
 - 交付记录至少包含已实现阶段和方法、构建环境与测试数、在线验证时间和未验证项、包路径及版本、独立安装结果、尚未完成的发布事项。只生成本地包时明确标为本地预发布。
