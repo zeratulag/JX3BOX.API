@@ -2,7 +2,7 @@
 
 **交付目标**　将魔盒的公开只读接口封装为独立、非官方的 C# SDK，验证后以开源 NuGet 包 `JX3BOX.API` 发布。开发者只需给出业务标识或检索条件，即可得到类型明确的返回值，或知道调用失败的原因。
 
-**起点**　2026-12-30 已核对部分远端响应和网页导出，已有部位常量和位置枚举源码，尚无解决方案、测试项目或已发布版本。本文定义实现要求，[README](../README.md) 提供方法签名、请求格式、实测值和离线样本。两份文件足以创建工程和默认测试。还原依赖、在线验证和正式发布分别需要对应的外部服务。
+本文定义实现和验收要求，[README](../README.md) 提供方法签名、请求格式、实测值和离线样本。两份文件足以重建工程和默认测试。还原依赖、在线验证和正式发布分别需要对应的外部服务。
 
 [交付顺序](#milestones) · [公共约定](#core) · [图标与配装](#first) · [资源和检索](#queries) · [测试](#tests) · [NuGet 验收](#package)
 
@@ -196,7 +196,7 @@ iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAA
 
 从根目录按 [README 第 7 节](../README.md#delivery) 还原并运行 Release 测试。默认测试不得访问三个线上服务，即使网络可用也应使用模拟响应。检查测试确实被发现并执行，记录目标框架、通过、失败及跳过数。满足以下条件才算本阶段通过。
 
-- 请求断言覆盖方法、路径、大小写、编码、查询参数和 POST 体。响应断言覆盖对象内容、集合顺序或键、错误类型及状态码。用可控的阻塞响应验证取消、超时和正文大小限制。
+- 请求断言覆盖方法、路径、大小写、编码、查询参数和 POST 体。响应断言覆盖对象内容、集合顺序或键、错误类型及状态码。用可控的阻塞响应验证取消、超时和正文大小限制。分别阻塞打开响应流和读取正文，即使底层流不响应取消令牌，SDK 也要在放行前返回正确的异常。主动取消需保留调用方令牌。
 - P1 必须经公开方法运行 I1–I4、PZ-1–PZ-9。只跑附录脚本不能证明 SDK 可用。P2 还应运行 Q1–Q8（含 Q6a），单独覆盖每个公开方法。内部投影解析可在内部测试中验证，不为测试扩大公开 API。
 - 不依赖固定机器路径、历史对照集或在线响应长度。测试失败信息应能定位到请求标识、部位、字段或数组下标，不泄露完整响应。
 
@@ -229,7 +229,7 @@ try {
 
 ### 6.1 本地预发布包
 
-1. 使用 [README 打包命令](../README.md#delivery) 生成 `artifacts/packages/JX3BOX.API.0.1.0-preview.2.nupkg`。示例版本若已用过，改为新的预发布版本并同步下面的引用。
+1. 使用 [README 打包命令](../README.md#delivery) 生成 `artifacts/packages/JX3BOX.API.0.1.0-preview.3.nupkg`。示例版本若已用过，改为新的预发布版本并同步下面的引用。
 2. 检查包内 `lib/netstandard2.0/JX3BOX.API.dll`、目标框架及 `Newtonsoft.Json` 依赖。核对包名、版本、非官方声明、说明文档和仓库元数据。排除测试项目、Fixtures、私有配置、密钥、游戏素材和未经处理的响应。包说明可使用 README 的精简版。
 3. 在源码目录外新建临时目录，将其绝对路径赋给 PowerShell 变量 `$smoke`。在目录中创建 SDK 风格控制台项目 `Smoke.csproj`，使用以下内容。禁止项目引用、手工复制 DLL 或引用源码。把 [README 1.1](../README.md#design) 中的 `Example` 保存为 `Example.cs`，验证公开调用能在 C# 7.3 下编译。
 
@@ -242,7 +242,7 @@ try {
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System.Net.Http" />
-    <PackageReference Include="JX3BOX.API" Version="[0.1.0-preview.2]" />
+    <PackageReference Include="JX3BOX.API" Version="[0.1.0-preview.3]" />
   </ItemGroup>
 </Project>
 ```
@@ -320,7 +320,7 @@ internal static class Program
 $feed = (Resolve-Path -LiteralPath '.\artifacts\packages').Path
 $project = Join-Path $smoke 'Smoke.csproj'
 $cache = Join-Path $smoke 'packages'
-dotnet restore $project --packages $cache --source $feed --source https://api.nuget.org/v3/index.json
+dotnet restore $project --packages $cache --source https://api.nuget.org/v3/index.json --source $feed
 if ($LASTEXITCODE -ne 0) { throw "独立项目还原失败" }
 dotnet build $project -c Release --no-restore
 if ($LASTEXITCODE -ne 0) { throw "独立项目编译失败" }
@@ -338,6 +338,6 @@ try {
 ### 6.2 公开发布前后
 
 - 确认包名可用性、发布账号权限和第三方数据使用范围。项目采用 BSD 3-Clause 许可证（根目录 `LICENSE`），包元数据使用 `PackageLicenseExpression=BSD-3-Clause` 并记录仓库地址 https://github.com/zeratulag/JX3BOX.API ；不在元数据中虚构未发布的版本。
-- 使用语义化版本。公开仓库包含源码、离线测试、许可证、使用说明及变更记录。更新 README 的进度、实际签名、安装命令和可用版本。可配置持续集成、Source Link 和符号包。
+- 使用语义化版本。公开仓库包含源码、离线测试、许可证、使用说明及变更记录。更新 README 的进度、实际签名、安装命令和可用版本。标签发布前按[发布配置](../README.md#nuget-publish)核对版本、来源提交和包内 DLL。
 - 将已通过验证的同一产物用于发布。正式推送需要明确的发布授权，开发和本地验证流程不得自动推送。发布后仅用公开源和新缓存复装指定版本，再复跑独立调用。
 - 交付记录至少包含已实现阶段和方法、构建环境与测试数、在线验证时间和未验证项、包路径及版本、独立安装结果、尚未完成的发布事项。只生成本地包时明确标为本地预发布。

@@ -5,7 +5,9 @@ namespace JX3BOX.API
     /// <summary>装备查询的类别，对应 /equip/{subtype} 路径片段与 EID 前缀。</summary>
     /// <remarks>
     /// 前缀与路径的对应关系来自 2026-12-30 的实测：
-    /// 6 → weapon、7 → armor、8 → trinket（见 README「装备查询」）。
+    /// 6 → <see href="https://node.jx3box.com/equip/weapon?client=std&amp;id=46492">weapon</see>、
+    /// 7 → <see href="https://node.jx3box.com/equip/armor?client=std&amp;id=111928">armor</see>、
+    /// 8 → <see href="https://node.jx3box.com/equip/trinket?client=std&amp;id=51642">trinket</see>。
     /// </remarks>
     public enum EquipSubtype
     {

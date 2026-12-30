@@ -14,6 +14,7 @@ namespace JX3BOX.API
     public sealed class ResourceApi
     {
         private static readonly string[] MergedFields = { "id", "Name", "IconID" };
+        // SDK 沿用 2026-12-30 对 /resource/std/item_merged 批量核对装备时的每批数量，服务上限未知。
         private const int MergedBatchSize = 80;
 
         private static readonly HashSet<string> KnownResources = new HashSet<string>(StringComparer.Ordinal)

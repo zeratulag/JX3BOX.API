@@ -6,6 +6,10 @@ namespace JX3BOX.API.Internal
     /// <summary>CMS 外层响应 {code, msg, data} 的校验与错误判定。</summary>
     internal static class CmsResponse
     {
+        /// <summary>
+        /// 2026-12-31 实测<see href="https://cms.jx3box.com/api/cms/app/pz/99999999">不存在的方案</see>
+        /// 返回 HTTP 200，外层 <c>code</c> 为 50006。
+        /// </summary>
         public const int BusinessCodeNotFound = 50006;
 
         public static JObject ReadData(Uri endpoint, string json)

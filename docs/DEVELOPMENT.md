@@ -8,7 +8,7 @@
 | 工作目录 | `P:\GitHubRepos\JX3BOX.API\`，与 `P:\CalculatorDev\` 分开维护 |
 | 已确定 | 使用名称 `JX3BOX.API`，独立项目，向使用方提供 C# 接口 |
 | 推荐交付方式 | 独立 Git 仓库，发布 NuGet 包。计算器通过 `PackageReference` 使用指定版本 |
-| 当前进度 | 已实现 SDK（P0–P3）：解决方案、13 个公开方法、net48 离线与在线测试、本地预发布包 0.1.0-preview.2；源码已推送至 https://github.com/zeratulag/JX3BOX.API （BSD 3-Clause）；尚未进行计算器联调与正式 NuGet 发布 |
+| 当前进度 | 已实现 SDK（P0–P3）：解决方案、13 个公开方法、net48 离线与在线测试、本地预发布包 0.1.0-preview.3；源码已推送至 https://github.com/zeratulag/JX3BOX.API （BSD 3-Clause）；尚未进行计算器联调与正式 NuGet 发布 |
 
 [设计与接口](#design) · [图标](#icon) · [配装](#pz) · [游戏资源](#resource) · [装备和附魔](#equip) · [实测证据](#evidence) · [计算器接入](#consumer) · [开发与发布](#delivery) · [离线样本](#fixtures)
 
@@ -474,23 +474,40 @@ JY_Data.xlsx     6AC9833C20233510105D3955881875E119F02123964CADE4047A86B263B980F
 
 推荐让计算器继续保留原有三个项目，由 `JYCalculator.csproj` 直接添加 [PackageReference](https://learn.microsoft.com/en-us/nuget/consume-packages/package-references-in-project-files)。SDK 源码不需要位于计算器仓库。必要时可以临时用项目引用联合调试，同一次构建只采用一种引用方式。
 
-以下是创建工程后拟使用的本地命令，工作目录为 SDK 根目录。仅适用于新 SDK 解决方案。先保证默认测试集不依赖公网。
+在 SDK 根目录执行以下命令。每步成功后再执行下一步，打包时直接复用 Release 测试构建的 DLL。
 
 ```powershell
 dotnet restore .\JX3BOX.API.sln
 dotnet test .\JX3BOX.API.sln -c Release --no-restore
-dotnet pack .\src\JX3BOX.API\JX3BOX.API.csproj -c Release -o .\artifacts\packages -p:PackageVersion=0.1.0-preview.2
+dotnet pack .\src\JX3BOX.API\JX3BOX.API.csproj -c Release --no-build -o .\artifacts\packages
 ```
 
 将 `artifacts\packages` 临时配置为本地包源，在计算器中安装对应版本。每个测试包使用新的预发布版本，避免本机缓存复用旧包。以下为首次联调的引用示例，方括号表示严格要求该版本。
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="JX3BOX.API" Version="[0.1.0-preview.2]" />
+  <PackageReference Include="JX3BOX.API" Version="[0.1.0-preview.3]" />
 </ItemGroup>
 ```
 
-建议采用语义化版本、[Source Link 与调试符号](https://learn.microsoft.com/en-us/dotnet/standard/library-guidance/sourcelink)。许可证已确定为 BSD 3-Clause（见根目录 `LICENSE`），公开仓库为 https://github.com/zeratulag/JX3BOX.API ，建议通过 GitHub Actions 按版本标签测试和打包。正式发布前再核对包名可用性、发布账号权限和第三方数据使用条件。只发布 SDK 所需内容，排除个人信息、计算器私有代码、授权密钥、整份线上响应及游戏素材。当前尚未发布 NuGet 版本。
+建议采用语义化版本、[Source Link 与调试符号](https://learn.microsoft.com/en-us/dotnet/standard/library-guidance/sourcelink)。许可证已确定为 BSD 3-Clause（见根目录 `LICENSE`），公开仓库为 https://github.com/zeratulag/JX3BOX.API ，通过 GitHub Actions 按版本标签测试和打包。正式发布前再核对包名可用性、发布账号权限和第三方数据使用条件。只发布 SDK 所需内容，排除个人信息、计算器私有代码、授权密钥、整份线上响应及游戏素材。当前尚未发布 NuGet 版本。
+
+<a id="nuget-publish"></a>
+
+### 8.3 GitHub Actions 与 nuget.org
+
+**首次配置**
+
+1. 在 GitHub 仓库的 Settings → Environments 创建 `nuget` 环境。添加环境密钥 `NUGET_USER`，值为 nuget.org 个人资料中的用户名。建议限制为 `v*` 标签部署并配置发布审批。
+2. 在 nuget.org 个人菜单进入 [Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing)，选择包所有者，添加 GitHub 策略。仓库所有者填 `zeratulag`，仓库填 `JX3BOX.API`，工作流文件只填 `publish.yml`，环境填 `nuget`。包名范围限定为 `JX3BOX.API`。首次提交需允许创建新包，后续可限制为发布已有包的新版本。
+3. 仅发布任务拥有 `id-token: write`，使用 [NuGet/login](https://github.com/NuGet/login) 换取短期密钥。仓库无需保存长期 NuGet API Key。
+
+**发布步骤**
+
+1. 在 `src/JX3BOX.API/JX3BOX.API.csproj` 更新 `Version` 和 `PackageReleaseNotes`，核对 `docs/NUGET.md`、许可证与提交内容。将变更合入主分支。未提交的改动不属于当前 Git 提交，不要将这种工作区构建的包上传到公开源。
+2. 查看 [CI](../.github/workflows/ci.yml) 构建结果。需复核在线接口时，在 Actions → CI → Run workflow 手动运行。在线测试独立于离线发布检查。
+3. 确认要对外发布后，在目标提交上创建与版本完全匹配的标签。以当前版本为例，执行 `git tag v0.1.0-preview.3` 和 `git push origin v0.1.0-preview.3` 会触发[公开发布](../.github/workflows/publish.yml)。普通分支推送不会上传到 nuget.org。
+4. 标签工作流复用 CI，检查包版本、来源提交、README、许可证、XML 及实际测试的 DLL。发布任务下载同一次运行的包并上传，不重新构建。若索引完成，从仅配置 nuget.org 的新缓存按精确版本复装，运行 [PRD 独立示例](PRD.md#package)。
 
 <a id="fixtures"></a>
 

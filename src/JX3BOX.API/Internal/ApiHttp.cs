@@ -102,22 +102,7 @@ namespace JX3BOX.API.Internal
                     HttpResponseMessage response = null;
                     try
                     {
-                        try
-                        {
-                            response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
-                        }
-                        catch (OperationCanceledException ex)
-                        {
-                            ThrowIfCanceledOrTimeout(uri, cancellationToken, timeoutCts, ex);
-                        }
-                        catch (HttpRequestException ex)
-                        {
-                            throw new Jx3BoxTransportException("网络请求失败：" + uri, uri, ex);
-                        }
-                        catch (IOException ex)
-                        {
-                            throw new Jx3BoxTransportException("网络请求失败：" + uri, uri, ex);
-                        }
+                        response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
 
                         if (!response.IsSuccessStatusCode)
                         {
@@ -142,108 +127,113 @@ namespace JX3BOX.API.Internal
                                 declared);
                         }
 
-                        var body = await ReadBodyAsync(response, uri, maxBytes, cancellationToken, timeoutCts, token).ConfigureAwait(false);
+                        var body = await ReadBodyAsync(response, uri, maxBytes, token).ConfigureAwait(false);
                         var mediaType = response.Content == null ? null : response.Content.Headers.ContentType?.MediaType;
                         return new ApiRawResponse(body, mediaType);
                     }
+                    catch (OperationCanceledException ex)
+                    {
+                        if (cancellationToken.IsCancellationRequested)
+                        {
+                            throw new OperationCanceledException("请求已取消。", ex, cancellationToken);
+                        }
+
+                        throw new Jx3BoxTimeoutException(
+                            "请求超时（" + options.RequestTimeout.TotalSeconds.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + " 秒）：" + uri,
+                            uri,
+                            options.RequestTimeout,
+                            ex);
+                    }
+                    catch (Exception ex) when (ex is HttpRequestException || ex is IOException)
+                    {
+                        throw new Jx3BoxTransportException("网络请求失败：" + uri, uri, ex);
+                    }
                     finally
                     {
-                        if (response != null)
+                        // net48 关闭未读完的响应时可能同步等待剩余正文，不能阻塞取消路径。
+                        if (response != null && token.IsCancellationRequested)
                         {
-                            response.Dispose();
+                            ObserveFailure(Task.Run(response.Dispose));
+                        }
+                        else
+                        {
+                            response?.Dispose();
                         }
                     }
                 }
             }
         }
 
-        private async Task<byte[]> ReadBodyAsync(
+        private static void ObserveFailure(Task task)
+        {
+            _ = task.ContinueWith(t => { _ = t.Exception; }, CancellationToken.None,
+                TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+                TaskScheduler.Default);
+        }
+
+        // net48 打开响应流没有令牌参数，部分流在读取期间也不会及时处理取消。
+        // 整个正文共用一次取消注册，超时后由 SendAsync 的 finally 释放响应。
+        private static async Task<byte[]> ReadBodyAsync(
             HttpResponseMessage response,
             Uri uri,
             long maxBytes,
-            CancellationToken cancellationToken,
-            CancellationTokenSource timeoutCts,
             CancellationToken token)
         {
-            if (response.Content == null)
+            var canceled = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            using (token.Register(() => canceled.TrySetResult(true)))
+            {
+                var body = ReadContentAsync(response.Content, uri, maxBytes, token);
+                if (await Task.WhenAny(body, canceled.Task).ConfigureAwait(false) != body)
+                {
+                    // 关闭响应可能让未完成的读取稍后失败，观察其异常。
+                    ObserveFailure(body);
+                    token.ThrowIfCancellationRequested();
+                }
+
+                return await body.ConfigureAwait(false);
+            }
+        }
+
+        private static async Task<byte[]> ReadContentAsync(
+            HttpContent content, Uri uri, long maxBytes, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            if (content == null)
             {
                 return new byte[0];
             }
 
-            try
+            using (var stream = await content.ReadAsStreamAsync().ConfigureAwait(false))
+            using (var buffer = new MemoryStream())
             {
-                using (var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
-                using (var buffer = new MemoryStream())
+                if (stream == null)
                 {
-                    if (stream == null)
+                    return new byte[0];
+                }
+
+                var chunk = new byte[8192];
+                while (true)
+                {
+                    token.ThrowIfCancellationRequested();
+                    var read = await stream.ReadAsync(chunk, 0, chunk.Length, token).ConfigureAwait(false);
+                    token.ThrowIfCancellationRequested();
+                    if (read == 0)
                     {
-                        return new byte[0];
+                        return buffer.ToArray();
                     }
 
-                    var chunk = new byte[8192];
-                    while (true)
+                    if (buffer.Length + read > maxBytes)
                     {
-                        int read;
-                        try
-                        {
-                            read = await stream.ReadAsync(chunk, 0, chunk.Length, token).ConfigureAwait(false);
-                        }
-                        catch (OperationCanceledException ex)
-                        {
-                            ThrowIfCanceledOrTimeout(uri, cancellationToken, timeoutCts, ex);
-                            throw;
-                        }
-                        catch (IOException ex)
-                        {
-                            throw new Jx3BoxTransportException("读取响应正文失败：" + uri, uri, ex);
-                        }
-                        catch (HttpRequestException ex)
-                        {
-                            throw new Jx3BoxTransportException("读取响应正文失败：" + uri, uri, ex);
-                        }
-
-                        if (read == 0)
-                        {
-                            break;
-                        }
-
-                        if (buffer.Length + read > maxBytes)
-                        {
-                            throw new Jx3BoxResponseTooLargeException(
-                                "响应正文超过上限 " + maxBytes + " 字节，已中断读取：" + uri,
-                                uri,
-                                maxBytes,
-                                null);
-                        }
-
-                        buffer.Write(chunk, 0, read);
+                        throw new Jx3BoxResponseTooLargeException(
+                            "响应正文超过上限 " + maxBytes + " 字节，已中断读取：" + uri,
+                            uri,
+                            maxBytes,
+                            null);
                     }
 
-                    return buffer.ToArray();
+                    buffer.Write(chunk, 0, read);
                 }
             }
-            catch (IOException ex)
-            {
-                throw new Jx3BoxTransportException("读取响应正文失败：" + uri, uri, ex);
-            }
-        }
-
-        private void ThrowIfCanceledOrTimeout(
-            Uri uri,
-            CancellationToken cancellationToken,
-            CancellationTokenSource timeoutCts,
-            OperationCanceledException inner)
-        {
-            if (cancellationToken.IsCancellationRequested)
-            {
-                throw new OperationCanceledException("请求已取消。", inner, cancellationToken);
-            }
-
-            throw new Jx3BoxTimeoutException(
-                "请求超时（" + options.RequestTimeout.TotalSeconds.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + " 秒）：" + uri,
-                uri,
-                options.RequestTimeout,
-                inner);
         }
     }
 }

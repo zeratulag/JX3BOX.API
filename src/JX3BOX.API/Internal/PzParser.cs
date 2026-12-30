@@ -309,7 +309,7 @@ namespace JX3BOX.API.Internal
                 case PzSlots.PrimaryWeapon:
                 case PzSlots.SecondaryWeapon:
                 case PzSlots.TertiaryWeapon:
-                    prefix = 6;
+                    prefix = (int)EquipSubtype.Weapon;
                     return true;
 
                 case PzSlots.Hat:
@@ -318,14 +318,14 @@ namespace JX3BOX.API.Internal
                 case PzSlots.Wrist:
                 case PzSlots.Bottoms:
                 case PzSlots.Shoes:
-                    prefix = 7;
+                    prefix = (int)EquipSubtype.Armor;
                     return true;
 
                 case PzSlots.Necklace:
                 case PzSlots.Pendant:
                 case PzSlots.Ring1:
                 case PzSlots.Ring2:
-                    prefix = 8;
+                    prefix = (int)EquipSubtype.Trinket;
                     return true;
 
                 default:
