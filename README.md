@@ -2,7 +2,11 @@
 
 JX3BOX.API 是面向剑网 3 魔盒（JX3BOX）公开接口的非官方 C# SDK。项目目标是**开发并验证一套强类型、异步的 .NET 客户端，以开源 NuGet 包的形式发布**。支持按图标 ID 下载 PNG、按方案 ID 读取公开配装，以及查询物品、技能、Buff、装备和附魔。
 
-> **当前进度**　已实现 13 个异步接口，目标框架为 `netstandard2.0`，依赖 `Newtonsoft.Json 13.0.4`。当前本地预发布版本为 `0.1.0-preview.3`，尚未发布到 nuget.org。项目采用 BSD 3-Clause 许可证。接口样本基线为 2026-12-30，正式服旗舰端 `std`。
+> **当前版本**　[0.1.0-preview.3](https://www.nuget.org/packages/JX3BOX.API/0.1.0-preview.3)（预发布）。已实现 13 个异步接口，目标框架为 `netstandard2.0`，依赖 `Newtonsoft.Json 13.0.4`。项目采用 BSD 3-Clause 许可证。接口样本基线为 2026-12-30，正式服旗舰端 `std`。
+
+```powershell
+dotnet add package JX3BOX.API --version 0.1.0-preview.3
+```
 
 [快速验证](#quickstart) · [C# 接口](#design) · [图标](#icon) · [配装](#pz) · [游戏资源](#resource) · [装备和附魔](#equip) · [实测结果](#evidence) · [构建与打包](#delivery) · [离线样本](#fixtures)
 
@@ -414,6 +418,7 @@ JX3BOX.API/
 ├── JX3BOX.API.sln
 ├── README.md                项目说明、接口参考与离线样本
 ├── .github/workflows/       CI 与 NuGet 标签发布
+├── assets/                  NuGet 包图标 icon.png
 ├── docs/                    产品需求、开发文档和 NuGet 包说明
 ├── src/JX3BOX.API/
 │   ├── JX3BOX.API.csproj

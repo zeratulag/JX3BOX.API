@@ -48,7 +48,8 @@ jobs:
             if ($env:GITHUB_REF_TYPE -eq 'tag' -and "v$($meta.version)" -cne $env:GITHUB_REF_NAME) {
               throw 'Package version does not match the release tag'
             }
-            foreach ($file in 'README.md','LICENSE','lib/netstandard2.0/JX3BOX.API.xml') {
+            if ($meta.icon -cne 'icon.png') { throw 'Unexpected package icon path' }
+            foreach ($file in 'README.md','LICENSE','icon.png','lib/netstandard2.0/JX3BOX.API.xml') {
               if ($zip.GetEntry($file).Length -le 0) { throw "Missing $file" }
             }
             $dll = $zip.GetEntry('lib/netstandard2.0/JX3BOX.API.dll').Open()

@@ -11,6 +11,7 @@ x86/
 .vs/
 *.user
 *.suo
+*.csproj.Backup.tmp
 *.userosscache
 *.sln.docstates
 

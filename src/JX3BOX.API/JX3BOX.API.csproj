@@ -12,6 +12,7 @@
     <RepositoryUrl>https://github.com/zeratulag/JX3BOX.API</RepositoryUrl>
     <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
     <PackageReleaseNotes>修复 .NET Framework 4.8 下等待响应流和读取正文时超时、取消返回过晚的问题。</PackageReleaseNotes>
     <RepositoryType>git</RepositoryType>
     <Description>面向剑网3魔盒（JX3BOX）公开接口的非官方 C# SDK。只读封装图标、配装方案、游戏资源、装备与附魔查询。</Description>
@@ -19,11 +20,14 @@
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <None Include="../../docs/NUGET.md" Pack="true" PackagePath="README.md" />
+    <!-- 图标来源 https://api.nuget.org/v3-flatcontainer/jx3box.jx3.interact.clienthelper/1.3.0/icon -->
+    <None Include="../../assets/icon.png" Pack="true" PackagePath="/" />
     <None Include="../../LICENSE" Pack="true" PackagePath="/" />
   </ItemGroup>
 

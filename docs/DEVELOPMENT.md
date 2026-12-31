@@ -8,7 +8,7 @@
 | 工作目录 | `P:\GitHubRepos\JX3BOX.API\`，与 `P:\CalculatorDev\` 分开维护 |
 | 已确定 | 使用名称 `JX3BOX.API`，独立项目，向使用方提供 C# 接口 |
 | 推荐交付方式 | 独立 Git 仓库，发布 NuGet 包。计算器通过 `PackageReference` 使用指定版本 |
-| 当前进度 | 已实现 SDK（P0–P3）：解决方案、13 个公开方法、net48 离线与在线测试、本地预发布包 0.1.0-preview.3；源码已推送至 https://github.com/zeratulag/JX3BOX.API （BSD 3-Clause）；尚未进行计算器联调与正式 NuGet 发布 |
+| 当前进度 | 已实现 SDK（P0–P3）：解决方案、13 个公开方法、net48 离线与在线测试、预发布包 0.1.0-preview.3；源码已推送至 https://github.com/zeratulag/JX3BOX.API （BSD 3-Clause）；尚未进行计算器联调与正式 NuGet 发布 |
 
 [设计与接口](#design) · [图标](#icon) · [配装](#pz) · [游戏资源](#resource) · [装备和附魔](#equip) · [实测证据](#evidence) · [计算器接入](#consumer) · [开发与发布](#delivery) · [离线样本](#fixtures)
 
@@ -53,6 +53,8 @@ $png | Select-Object StatusCode, RawContentLength
 JX3BOX.API/
 ├── JX3BOX.API.sln
 ├── README.md
+├── assets/
+│   └── icon.png
 ├── docs/
 │   ├── PRD.md
 │   └── DEVELOPMENT.md
@@ -490,7 +492,7 @@ dotnet pack .\src\JX3BOX.API\JX3BOX.API.csproj -c Release --no-build -o .\artifa
 </ItemGroup>
 ```
 
-建议采用语义化版本、[Source Link 与调试符号](https://learn.microsoft.com/en-us/dotnet/standard/library-guidance/sourcelink)。许可证已确定为 BSD 3-Clause（见根目录 `LICENSE`），公开仓库为 https://github.com/zeratulag/JX3BOX.API ，通过 GitHub Actions 按版本标签测试和打包。正式发布前再核对包名可用性、发布账号权限和第三方数据使用条件。只发布 SDK 所需内容，排除个人信息、计算器私有代码、授权密钥、整份线上响应及游戏素材。当前尚未发布 NuGet 版本。
+建议采用语义化版本、[Source Link 与调试符号](https://learn.microsoft.com/en-us/dotnet/standard/library-guidance/sourcelink)。许可证已确定为 BSD 3-Clause（见根目录 `LICENSE`），公开仓库为 https://github.com/zeratulag/JX3BOX.API ，通过 GitHub Actions 按版本标签测试和打包。正式发布前再核对包名可用性、发布账号权限和第三方数据使用条件。只发布 SDK 所需内容，排除个人信息、计算器私有代码、授权密钥、整份线上响应及游戏素材。版本列表见 [NuGet](https://www.nuget.org/packages/JX3BOX.API)。
 
 <a id="nuget-publish"></a>
 
